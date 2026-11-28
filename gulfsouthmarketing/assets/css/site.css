@@ -244,3 +244,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
 .fixes .why{margin:.5rem 0 0;font-size:.98rem;color:var(--ink);background:var(--sand);padding:.6rem .8rem;max-width:66ch}
 .fixes .why b{font-weight:600}
+
+.stakes{margin:28px 0 0;padding-left:16px;border-left:3px solid var(--coral-ink);font-family:var(--serif);font-size:1.3rem;line-height:1.4;max-width:54ch}
+.stakes q em{font-style:normal;text-decoration:underline dotted;text-underline-offset:.2em}
+.stakes q{font-style:italic}
+
+.paths th .sub{display:block;font-weight:400;color:var(--muted);font-size:.95rem;margin-top:2px}
+
+.fixes .tip{margin:.5rem 0 0;font-size:.98rem;padding:.6rem .8rem;max-width:66ch;border:1px solid var(--coral-ink);background:#FDF1EC}
+.fixes .tip b{font-weight:600;color:var(--coral-ink)}
