@@ -7,6 +7,7 @@
 |---|---|
 | `duck/index.html` | The whole game: art, sound, font and logic in one file. No build step. |
 | `duck-api/index.js` | Leaderboard code, at `/duck/api/scores`. |
+| `arcade/index.html` | The arcade front room at `/arcade/`. See `docs/arcade/HANDOFF.md`. |
 | `wrangler.jsonc` | Deploy settings for ALL of skippyt.com, not only the game. |
 | `docs/duck/HANDOFF.md` | This file. |
 
@@ -33,11 +34,18 @@
 - Art and title are original. No Nintendo names, characters, sprites or sounds.
 - Font: Press Start 2P, SIL Open Font License, embedded.
 
+- The game over screen links back to `/arcade/`.
+
+- Works upright or sideways and resizes itself; turning the device pauses the game. iPhones do not let web pages force sideways, so an upright phone shows a tip instead.
+- The play area is the same size on every sharp screen. Older rounding made difficulty depend on screen sharpness.
+- Narrow upright screens get 3 shotgun pellets instead of 5, plus slower shots and longer reloads, so one leaderboard is fair for all. In simulated play every screen shape averages about round 6.
+- Hunters stay out of the bottom right corner on touch screens, where the Splat button is.
+
 ## Changing things
 - Difficulty: the `TUNE` block near the top of the game script. Colors: `SKIES`. Characters: the letter grids under "Sprites".
 - Remove a score: add it to `REMOVE` in `duck-api/index.js` and deploy.
 - Undo everything: remove `wrangler.jsonc`, `duck-api/` and `functions/`. Do not reuse the migration tag `duck-v1` for anything else.
 
 ## Not done
-- No link from the skippyt.com home page yet. No background music.
+- No background music.
 - No rate limiting on the score API beyond the tickets.

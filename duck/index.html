@@ -49,8 +49,12 @@ h1{font-size:clamp(24px,7.4vw,32px);line-height:1.35;color:var(--gold);text-shad
 #how{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
 #how li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px}
 #how b{color:var(--green);font-weight:400}
+#tip{display:none!important}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){#tip{display:grid!important}#tip b{color:var(--gold)}}
 #go{background:var(--red);min-height:56px;font-size:20px}
 #go:hover,#go:focus-visible{background:var(--w)}
+#exit{display:grid;place-items:center;min-height:48px;border:4px solid var(--w);color:var(--w);font-size:16px;text-decoration:none}
+#exit:hover,#exit:focus-visible{background:var(--w);color:var(--k);outline:none}
 #tab{border:0;color:var(--gold);font-size:13px}
 #tab:hover,#tab:focus-visible{color:#000}
 #entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -64,6 +68,7 @@ h1{font-size:clamp(24px,7.4vw,32px);line-height:1.35;color:var(--gold);text-shad
 #rows li:first-child{color:var(--green)}
 #note{color:#bcbcbc;margin-top:8px}
 @media (max-height:560px){#card{gap:9px;padding:12px 16px;line-height:1.45}h1{font-size:22px}#how{gap:3px}#go{min-height:44px}#tab{min-height:32px;padding:4px}}
+@media (max-height:345px){#menu{padding:8px}#card{width:min(560px,100%);gap:5px;padding:8px 14px;line-height:1.3}h1{font-size:18px;text-shadow:3px 3px var(--red)}#blurb{font-size:13px}#how{gap:2px}#go,#exit,#entry input,#entry button{min-height:44px;padding-block:4px}#rows li:nth-child(n+6){display:none}}
 </style>
 <div id="menu"><div id="card">
   <h1 id="title">Duck, Duck, Dodge</h1>
@@ -74,11 +79,13 @@ h1{font-size:clamp(24px,7.4vw,32px);line-height:1.35;color:var(--gold);text-shad
     <li><b>Bread</b><span>Reloads your splats</span></li>
     <li><b>Dodge</b><span>Red line means move!</span></li>
     <li><b>Win</b><span>Outlast their shells</span></li>
+    <li id="tip"><b>Tip</b><span>Turn sideways for more room</span></li>
   </ul>
   <form id="entry" hidden><label for="ini">High score! Your initials:</label><input id="ini" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><button id="save">Save</button></form>
   <div id="board" hidden><ol id="rows"></ol><p id="note"></p></div>
   <button id="go">Start</button>
   <button id="tab">High scores</button>
+  <a id="exit" hidden href="/arcade/">Back to arcade</a>
 </div></div>
 
 <script>
@@ -96,6 +103,7 @@ const TUNE={
   shells:r=>Math.min(4+Math.floor(r/2),9),
   aimTime:r=>Math.max(.55,1.15-r*.06),
   reload:r=>Math.max(.7,1.9-r*.11),
+  easeNarrow:.5, narrowPellets:3, // easier on narrow upright screens: longer reloads, fewer shotgun pellets
   bulletSpeed:r=>Math.min(500,250+r*20)
 };
 const SKIES=[
@@ -138,14 +146,19 @@ const sfx={
    Game logic uses units; one screen pixel is PX units. ---------- */
 const PX=3, u=v=>Math.round(v/PX);
 let W=900,H=540,cw=300,ch=180,Z=4,bg=null,sky=SKIES[0];
+// Touch screens show the Splat button bottom right, so hunters keep out of that corner.
+const hasDrop=()=>!matchMedia('(hover:hover) and (pointer:fine)').matches;
+const field=()=>W-(hasDrop()?118/Z*PX:0);
+// 1 on a narrow upright phone, 0 on a normal screen. Evens out the challenge.
+const squeeze=()=>clamp((760-W)/200,0,1);
 const ground=()=>H-58, floorY=()=>H-175;
 const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function disc(c,x,y,r,col){for(let j=-r;j<=r;j++){const w=Math.round(Math.sqrt(r*r-j*j+r));R(c,x-w,y+j,w*2,1,col)}}
 function resize(){
   const iw=innerWidth||800,ih=innerHeight||600,d=devicePixelRatio||1,ow=W,oh=H;
-  const P=Math.max(1,Math.round(Math.sqrt(iw*ih/480000)*PX*d));
-  cw=cv.width=Math.ceil(iw*d/P);ch=cv.height=Math.ceil(ih*d/P);Z=P/d;cv.style.width=cw*Z+'px';cv.style.height=ch*Z+'px';W=cw*PX;H=ch*PX;
-  if(duck){duck.x*=W/ow;duck.y*=H/oh;duck.tx*=W/ow;duck.ty*=H/oh;for(const h of hunters){h.x*=W/ow;h.home*=W/ow}}
+  const raw=Math.sqrt(iw*ih/480000)*PX*d,P=d>=1.5?raw:Math.max(1,Math.round(raw)); // sharp screens scale exactly, so the play area is the same size on every phone
+  cw=cv.width=Math.ceil(iw*d/P-.01);ch=cv.height=Math.ceil(ih*d/P-.01);Z=P/d;cv.style.width=cw*Z+'px';cv.style.height=ch*Z+'px';W=cw*PX;H=ch*PX;
+  if(duck){duck.x*=W/ow;duck.y*=H/oh;duck.tx*=W/ow;duck.ty*=H/oh;for(const h of hunters)h.x=h.home=h.f*field()}
   paint();
 }
 function paint(){ // the backdrop is drawn once per round, then reused
@@ -182,10 +195,10 @@ const KINDS={
   repeater:{cap:'#d8204c',vest:'#fcc400',shirt:'#d8204c',skin:'#e0a070',moves:true}
 };
 function spawnHunters(r){
-  const n=Math.min(TUNE.hunters(r),Math.max(2,Math.floor(W/88)));
+  const w=field(),n=Math.min(TUNE.hunters(r),Math.max(2,Math.floor(w/82)));
   hunters=Array.from({length:n},(_,i)=>{
     let kind='rifle'; if(r>=2&&i%3===1)kind='shotgun'; if(r>=4&&i%3===2)kind='repeater';
-    return {kind,x:W*(i+.5)/n+rnd(-12,12),home:W*(i+.5)/n,up:0,ang:-Math.PI/2,ammo:TUNE.shells(r),state:'wait',t:.9+i*.5+rnd(0,.5),ax:0,ay:0,burst:0,splat:0,kick:0,ph:rnd(0,9)};
+    return {kind,f:(i+.5)/n,x:w*(i+.5)/n,home:w*(i+.5)/n,up:0,ang:-Math.PI/2,ammo:TUNE.shells(r),state:'wait',t:.9+i*.5+rnd(0,.5),ax:0,ay:0,burst:0,splat:0,kick:0,ph:rnd(0,9)};
   });
 }
 function startRound(r){
@@ -199,7 +212,7 @@ function start(){
 }
 function card(title,blurb,btn){
   $('title').textContent=title;$('blurb').textContent=blurb;$('go').textContent=btn;
-  const over=mode==='over';$('how').hidden=over;$('board').hidden=!over;$('tab').hidden=over;$('tab').textContent='High scores';$('entry').hidden=true;$('menu').hidden=false;
+  const over=mode==='over';$('how').hidden=over;$('board').hidden=!over;$('tab').hidden=over;$('exit').hidden=!over;$('tab').textContent='High scores';$('entry').hidden=true;$('menu').hidden=false;
 }
 function gameOver(){
   mode='over';$('drop').hidden=true;$('hud').hidden=true;
@@ -260,16 +273,16 @@ $('drop').addEventListener('pointerdown',e=>{e.preventDefault();splat()});
 /* ---------- Update ---------- */
 const muzzle=h=>{const y=ground()-62*h.up+14;return{x:h.x+Math.cos(h.ang)*50,y:y+Math.sin(h.ang)*50,sx:h.x,sy:y}};
 function fire(h){
-  const m=muzzle(h),v=TUNE.bulletSpeed(mode==='title'?2:round)*Math.sqrt(H/540),a=Math.atan2(h.ay-m.y,h.ax-m.x);
+  const m=muzzle(h),v=TUNE.bulletSpeed(mode==='title'?2:round)*Math.pow(H/540,.5-.5*squeeze()),a=Math.atan2(h.ay-m.y,h.ax-m.x);
   const add=(o,k)=>shots.push({x:m.x,y:m.y,vx:Math.cos(a+o)*v*k,vy:Math.sin(a+o)*v*k,near:999,done:false});
-  if(h.kind==='shotgun'){for(let i=-2;i<=2;i++)add(i*.13,.88);if(mode==='play')sfx.boom()}
+  if(h.kind==='shotgun'){const k=((squeeze()>.3?TUNE.narrowPellets:5)-1)/2;for(let i=-k;i<=k;i++)add(i*.13,.88);if(mode==='play')sfx.boom()}
   else{add(h.kind==='repeater'?rnd(-.05,.05):0,h.kind==='repeater'?1:1.15);if(mode==='play')sfx.shot()}
   h.kick=1;burst(m.x,m.y,4,['#fff4d6','#ffc02e'],90,-40);
 }
 function updateHunter(h,dt){
   const r=mode==='title'?3:round,target=h.splat>0?.62:h.ammo>0||h.burst?1:0;
   h.up+=(target-h.up)*Math.min(1,dt*7);h.kick=Math.max(0,h.kick-dt*6);
-  if(KINDS[h.kind].moves&&h.splat<=0)h.x=h.home+Math.sin(time*.9+h.ph)*W*.09;
+  if(KINDS[h.kind].moves&&h.splat<=0)h.x=clamp(h.home+Math.sin(time*.9+h.ph)*W*.09,24,field()-24);
   if(h.splat>0){h.splat-=dt;return}
   const m=muzzle(h);
   if(h.state!=='lock'){const a=Math.atan2(duck.y-m.sy,duck.x-m.sx);h.ang+=(a-h.ang)*Math.min(1,dt*6)}
@@ -283,7 +296,7 @@ function updateHunter(h,dt){
     if(h.t<=0){h.state='lock';h.t=.26;h.burst=h.kind==='repeater'?3:1;h.ang=Math.atan2(h.ay-m.sy,h.ax-m.sx)}}
   else if(h.t<=0){fire(h);h.burst--;
     if(h.burst>0){h.t=.17;h.ax+=(duck.x-h.ax)*.4;h.ay+=(duck.y-h.ay)*.4;h.ang=Math.atan2(h.ay-m.sy,h.ax-m.sx)}
-    else{if(mode!=='title')h.ammo--;h.state='wait';h.t=TUNE.reload(r)*rnd(.7,1.3)}}
+    else{if(mode!=='title')h.ammo--;h.state='wait';h.t=TUNE.reload(r)*rnd(.7,1.3)*(1+Math.max(0,squeeze())*TUNE.easeNarrow)}}
 }
 function hurt(){
   duck.feathers--;hitThisRound=true;shake=calm?0:1;burst(duck.x,duck.y,18,['#fff4d6','#b98a5e','#0f8a5a'],230,140);sfx.hit();
@@ -488,7 +501,8 @@ $('tab').onclick=()=>{const b=$('board').hidden;$('board').hidden=!b;$('how').hi
 
 /* ---------- Go ---------- */
 duck=newDuck();resize();duck=newDuck();spawnHunters(4);
-addEventListener('resize',resize);
+let upright=innerHeight>innerWidth;
+addEventListener('resize',()=>{resize();const u=innerHeight>innerWidth;if(u!==upright){upright=u;if(touchy)pause(true)}}); // turning the device pauses
 loadScores();document.fonts?.load('8px PS2P');
 let last=0;
 function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;if(mode==='play'||mode==='title')update(dt);draw();requestAnimationFrame(loop)}
