@@ -1,5 +1,5 @@
-// Leaderboard for Duck, Duck, Dodge, at /duck/api/scores.
-// Scores live in one SQLite-backed Durable Object, set up by wrangler.jsonc.
+// Leaderboards for the arcade games. Each game in BOARDS has its own separate list.
+// Scores live in SQLite-backed Durable Objects, set up by wrangler.jsonc.
 //
 // GET                                          -> { scores: [{name, score, round}] }  top 10
 // POST {action:"start"}                        -> { run }   one-time ticket for this game
@@ -9,8 +9,16 @@
 // in the time since the game started. A determined cheater could still fake one.
 import { DurableObject } from "cloudflare:workers";
 
+// Address -> list name, and the step every score is a multiple of. Add a game here and in run_worker_first in wrangler.jsonc.
+// Never rename a list: its scores live under that name ("main" is the duck game).
+const BOARDS = {
+  "/duck/api/scores": { list: "main", step: 25 },
+  "/crawfish/api/scores": { list: "crawfish", step: 25 },
+  "/pothole-patrol/api/scores": { list: "pothole-patrol", step: 1 },
+};
+
 const SIX_HOURS = 6 * 3600_000;
-// To remove scores, list them here and deploy, e.g. [["ABC", 1234]]
+// To remove scores, list them here and deploy, e.g. [["ABC", 1234]] (applies to every game)
 const REMOVE = [];
 const BLOCKED = new Set("ASS FAG KKK FUK FUC FUQ FCK CUM TIT SEX DIK DIC COK COC CNT NIG NGR JAP KYS SHT VAG PNS POR HOE".split(" "));
 const fail = (status, error) => ({ status, body: { error } });
@@ -38,9 +46,9 @@ export class DuckScores extends DurableObject {
     return ok({ run });
   }
 
-  submit({ run, name, score, round }) {
+  submit({ run, name, score, round }, step) {
     if (typeof run !== "string" || typeof name !== "string" || !/^[A-Z0-9]{3}$/.test(name) ||
-        !Number.isSafeInteger(score) || score <= 0 || score % 25 !== 0 ||
+        !Number.isSafeInteger(score) || score <= 0 || score % step !== 0 ||
         !Number.isSafeInteger(round) || round < 1) return fail(400, "Bad request");
     if (BLOCKED.has(name)) return fail(422, "Try other initials!");
 
@@ -57,21 +65,22 @@ export class DuckScores extends DurableObject {
   }
 }
 
-async function scoresApi(request, env) {
-  const db = env.DUCK_SCORES.get(env.DUCK_SCORES.idFromName("main"));
+async function scoresApi(request, env, board) {
+  const db = env.DUCK_SCORES.get(env.DUCK_SCORES.idFromName(board.list));
   if (request.method === "GET") return db.list();
   if (request.method !== "POST") return fail(405, "Method not allowed");
   let body;
   try { body = await request.json(); } catch { body = null; }
   if (body?.action === "start") return db.start();
-  if (body?.action === "submit") return db.submit(body);
+  if (body?.action === "submit") return db.submit(body, board.step);
   return fail(400, "Bad request");
 }
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname === "/duck/api/scores") {
-      const { status, body } = await scoresApi(request, env);
+    const board = BOARDS[new URL(request.url).pathname];
+    if (board) {
+      const { status, body } = await scoresApi(request, env, board);
       return Response.json(body, { status, headers: { "cache-control": "no-store" } });
     }
     return env.ASSETS.fetch(request); // everything else is a normal page of the site

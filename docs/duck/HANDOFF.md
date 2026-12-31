@@ -6,7 +6,7 @@
 | File | Purpose |
 |---|---|
 | `duck/index.html` | The whole game: art, sound, font and logic in one file. No build step. |
-| `duck-api/index.js` | Leaderboard code, at `/duck/api/scores`. |
+| `duck-api/index.js` | Leaderboard code for every arcade game, not only this one. |
 | `arcade/index.html` | The arcade front room at `/arcade/`. See `docs/arcade/HANDOFF.md`. |
 | `wrangler.jsonc` | Deploy settings for ALL of skippyt.com, not only the game. |
 | `docs/duck/HANDOFF.md` | This file. |

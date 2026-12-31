@@ -1,6 +1,6 @@
 // Cloudflare Worker settings for skippyt.com.
 // Every file in this repo is served as a static page, as before.
-// Only /duck/api/* runs code: the leaderboard for the duck game.
+// Only the addresses in run_worker_first run code: the game leaderboards.
 {
   "name": "skippytdesignshop",
   "main": "duck-api/index.js",
@@ -13,7 +13,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/duck/api/*"]
+    "run_worker_first": ["/duck/api/*", "/crawfish/api/*", "/pothole-patrol/api/*"]
   },
   // The score database. Cloudflare creates it on the first deploy.
   "durable_objects": {
