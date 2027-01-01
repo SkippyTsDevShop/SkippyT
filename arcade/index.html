@@ -45,7 +45,7 @@ h1 i{font:.66em Righteous,sans-serif;display:inline-block;transform:translateY(-
 main{max-width:1160px;margin:auto;padding:26px 24px 34px}
 h2{font-size:30px;font-weight:400;line-height:1.1;margin:0 0 20px;color:#eaffff;text-shadow:0 0 6px var(--cyan),0 0 20px var(--cyan)}
 section{margin-bottom:40px}
-.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,42vw),1fr));gap:28px 30px;align-items:start}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(185px,42vw),1fr));gap:26px 22px;align-items:start}
 .game{display:block;text-align:center;background:#0b0418e8;border:2px solid #a45cff;border-radius:16px;overflow:hidden;box-shadow:0 0 16px #a45cff66;transition:transform .18s,box-shadow .18s,border-color .18s}
 .game canvas{display:block;width:100%;aspect-ratio:3/4;background:#000;image-rendering:pixelated}
 .game b{display:block;font-weight:400;font-size:20px;line-height:1.25;padding:11px 8px 0}
@@ -60,7 +60,7 @@ dialog::backdrop{background:#0a0420cc}
 dialog h2{margin-bottom:14px}dialog h3{font-size:20px;font-weight:400;margin:0 0 6px;color:#8ff0f8}
 ol{list-style:none;margin:0 0 20px;padding:0;font-size:20px}
 li{display:grid;grid-template-columns:36px 1fr auto;gap:8px;padding:3px 0}li:first-child{color:var(--gold)}
-#close{background:var(--pink);border-color:var(--pink);color:#1a0414;width:100%}
+#close{position:sticky;bottom:0;background:var(--pink);border-color:var(--pink);color:#1a0414;width:100%}
 @media(max-width:700px){header{flex-wrap:wrap;padding:18px 16px 0}h1{order:3;width:100%;font-size:min(58px,13.2vw)}#sign,#snd{min-height:46px;padding:0 14px}main{padding:18px 16px 28px}.row{gap:18px 16px}footer{padding:0 16px 30px}.game b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
 </style>
@@ -89,7 +89,8 @@ const SECTIONS=[
     {title:'Duck, Duck, Dodge',note:'You’re the duck',href:'/duck/',art:'duck',scores:'/duck/api/scores'},
     {title:'Food Fight!',note:'Burgers vs. pizza',href:'/food-fight/',art:'food'},
     {title:'Crawfish Escape',note:'Climb out of the pot',href:'/crawfish/',art:'craw',scores:'/crawfish/api/scores'},
-    {title:'Pothole Patrol',note:'Cruise St. Charles',href:'/pothole-patrol/',art:'pothole',scores:'/pothole-patrol/api/scores'}
+    {title:'Pothole Patrol',note:'Cruise St. Charles',href:'/pothole-patrol/',art:'pothole',scores:'/pothole-patrol/api/scores'},
+    {title:'Swish City',note:'Eight courts, one shot',href:'/swish-city/',image:'/swish-city/cover.png',scores:'/swish-city/api/scores'}
   ]}
 ];
 
@@ -307,7 +308,7 @@ const screens=[];
 function screen(name){const c=el('canvas',{width:120,height:160});c.setAttribute('aria-hidden','true');screens.push({c,g:c.getContext('2d'),draw:ART[name]});return c}
 for(const s of SECTIONS){
   const row=el('div',{className:'row'});
-  for(const m of s.games){let pic;if(m.image){pic=el('canvas',{width:360,height:480});const im=new Image();im.onload=()=>pic.getContext('2d').drawImage(im,0,0,360,480);im.src=m.image}else pic=screen(m.art);
+  for(const m of s.games){let pic;if(m.image){pic=el('canvas',{width:360,height:480});pic.style.imageRendering='auto';const im=new Image();im.onload=()=>pic.getContext('2d').drawImage(im,0,0,360,480);im.src=m.image}else pic=screen(m.art);
     row.append(el('a',{className:'game',href:m.href},pic,el('b',{textContent:m.title}),el('small',{textContent:m.note||''})))}
   for(let i=0;i<(s.soon||0);i++)row.append(el('div',{className:'game'},screen(['coin','bounce','static'][i%3])));
   if(row.children.length)$('room').append(el('section',{},el('h2',{textContent:s.name}),row));

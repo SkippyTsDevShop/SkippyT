@@ -13,7 +13,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/duck/api/*", "/crawfish/api/*", "/pothole-patrol/api/*"]
+    "run_worker_first": ["/duck/api/*", "/crawfish/api/*", "/pothole-patrol/api/*", "/swish-city/api/*"]
   },
   // The score database. Cloudflare creates it on the first deploy.
   "durable_objects": {

@@ -13,11 +13,12 @@
 | Food Fight! | `food-fight/` | No, the game has wins and stats but no score |
 | Crawfish Escape | `crawfish/` | Yes, `/crawfish/api/scores` |
 | Pothole Patrol | `pothole-patrol/` | Yes, `/pothole-patrol/api/scores` |
+| Swish City | `swish-city/` | Yes, `/swish-city/api/scores` |
 
 ## Adding a game
 1. Put the game in its own folder, for example `newgame/index.html`.
 2. In `arcade/index.html`, add one entry to `SECTIONS` near the top of the script: title, note, href, and either `image:'/newgame/poster.png'` (3:4 portrait) or `art`, a small drawing added to `ART`.
-3. `soon` sets how many "Coming soon" screens follow the games. It is 0 now that four games fill the row.
+3. `soon` sets how many "Coming soon" screens follow the games. It is 0 now that five games fill the row.
 4. On the game's game over screen add `<a href="/arcade/">Back to arcade</a>`.
 5. Leaderboard, if wanted: add the address to `BOARDS` in `duck-api/index.js` and to `run_worker_first` in `wrangler.jsonc`, then set `scores` on the game's entry. Give it a `step` (every score must be a multiple of it, 1 for any score). Scores must stay under about 200 a second to pass the server's checks.
 

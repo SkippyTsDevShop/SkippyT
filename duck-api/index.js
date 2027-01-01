@@ -15,6 +15,7 @@ const BOARDS = {
   "/duck/api/scores": { list: "main", step: 25 },
   "/crawfish/api/scores": { list: "crawfish", step: 25 },
   "/pothole-patrol/api/scores": { list: "pothole-patrol", step: 1 },
+  "/swish-city/api/scores": { list: "swish-city", step: 25 },
 };
 
 const SIX_HOURS = 6 * 3600_000;
